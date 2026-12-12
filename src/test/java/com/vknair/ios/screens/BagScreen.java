@@ -1,11 +1,15 @@
 package com.vknair.ios.screens;
 
+import io.appium.java_client.AppiumBy;
+
 import java.math.BigDecimal;
 
 public class BagScreen extends Screen {
 
+    /** Loaded when it shows its first line or the empty message (the Check Out row may be off-screen). */
     public BagScreen() {
-        element("bag.checkout");
+        wait.until(d -> !d.findElements(AppiumBy.iOSNsPredicateString(
+                "name == 'bag.empty' OR name BEGINSWITH 'bag.row.'")).isEmpty());
     }
 
     public boolean isEmpty() {
