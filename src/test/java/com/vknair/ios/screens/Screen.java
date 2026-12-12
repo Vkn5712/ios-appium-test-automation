@@ -5,7 +5,7 @@ import io.appium.java_client.AppiumBy;
 import io.appium.java_client.ios.IOSDriver;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebElement;
+import io.appium.java_client.remote.AppiumWebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -40,7 +40,7 @@ public abstract class Screen {
         WebElement target = element(accessibilityId);
         if (!target.isDisplayed()) {
             driver.executeScript("mobile: scroll",
-                    Map.of("elementId", ((RemoteWebElement) target).getId(), "toVisible", true));
+                    Map.of("elementId", ((AppiumWebElement) target).getId(), "toVisible", true));
         }
     }
 

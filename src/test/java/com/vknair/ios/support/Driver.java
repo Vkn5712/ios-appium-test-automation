@@ -4,6 +4,7 @@ import io.appium.java_client.AppiumBy;
 import io.appium.java_client.ios.IOSDriver;
 import io.appium.java_client.ios.options.XCUITestOptions;
 import org.openqa.selenium.ScreenOrientation;
+import org.openqa.selenium.SessionNotCreatedException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -46,12 +47,22 @@ public final class Driver {
         // Show the software keyboard, as a real user would see it.
         options.setCapability("appium:connectHardwareKeyboard", false);
         options.setCapability("appium:processArguments", Map.of("args", List.of("-uiTesting")));
+        // CI machines can take minutes to finish booting a simulator; the default wait is 2 minutes.
+        options.setCapability("appium:simulatorStartupTimeout", Duration.ofMinutes(5).toMillis());
 
+        URI server = URI.create(Settings.get("appiumUrl", "http://127.0.0.1:4723"));
         try {
-            URI server = URI.create(Settings.get("appiumUrl", "http://127.0.0.1:4723"));
             return new IOSDriver(server.toURL(), options);
         } catch (MalformedURLException e) {
             throw new IllegalArgumentException("Bad Appium URL", e);
+        } catch (SessionNotCreatedException first) {
+            // One retry: the first session on a fresh CI machine can lose a race with the simulator boot.
+            System.err.println("Could not start an Appium session, retrying once: " + first.getMessage().lines().findFirst().orElse(""));
+            try {
+                return new IOSDriver(server.toURL(), options);
+            } catch (MalformedURLException e) {
+                throw new IllegalArgumentException("Bad Appium URL", e);
+            }
         }
     }
 
