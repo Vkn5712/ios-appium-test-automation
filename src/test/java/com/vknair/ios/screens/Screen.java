@@ -4,8 +4,8 @@ import com.vknair.ios.support.Driver;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.ios.IOSDriver;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebElement;
-import io.appium.java_client.remote.AppiumWebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -35,12 +35,19 @@ public abstract class Screen {
         wait.until(ExpectedConditions.elementToBeClickable(id(accessibilityId))).click();
     }
 
-    /** Scrolls an element into view if it is in the screen's tree but off-screen (long lists, landscape). */
+    /**
+     * Scrolls an element into view if it is in the screen's tree but off-screen (long lists, landscape),
+     * by dragging the content up as a user would. ("mobile: scroll" with toVisible can't find the
+     * scroll view inside a SwiftUI List.)
+     */
     protected void reveal(String accessibilityId) {
-        WebElement target = element(accessibilityId);
-        if (!target.isDisplayed()) {
-            driver.executeScript("mobile: scroll",
-                    Map.of("elementId", ((AppiumWebElement) target).getId(), "toVisible", true));
+        for (int drags = 0; drags < 6 && !element(accessibilityId).isDisplayed(); drags++) {
+            Dimension size = driver.manage().window().getSize();
+            int x = size.getWidth() / 3;
+            driver.executeScript("mobile: dragFromToForDuration", Map.of(
+                    "fromX", x, "fromY", (int) (size.getHeight() * 0.75),
+                    "toX", x, "toY", (int) (size.getHeight() * 0.35),
+                    "duration", 0.4));
         }
     }
 
