@@ -51,6 +51,11 @@ public class BagScreen extends Screen {
         return isEnabled("bag.checkout");
     }
 
+    public CatalogScreen back() {
+        driver.navigate().back();
+        return new CatalogScreen();
+    }
+
     public CheckoutScreen checkOut() {
         tap("bag.checkout");
         return new CheckoutScreen();

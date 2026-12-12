@@ -47,6 +47,6 @@ public class CheckoutTests extends BaseTest {
         CheckoutScreen checkout = catalog().add("mug").openBag().checkOut().fill(name, email, postalCode);
 
         assertThat(checkout.placeOrderExpectingError()).as(scenario).isEqualTo(expected);
-        assertThat(checkout.bagCount()).as("bag is kept").isEqualTo(1);
+        assertThat(checkout.total()).as("bag is kept: one mug plus tax").isEqualByComparingTo("15.39");
     }
 }

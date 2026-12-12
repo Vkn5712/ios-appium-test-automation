@@ -1,8 +1,11 @@
 package com.vknair.ios.support;
 
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.ios.IOSDriver;
 import io.appium.java_client.ios.options.XCUITestOptions;
 import org.openqa.selenium.ScreenOrientation;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -52,14 +55,38 @@ public final class Driver {
         }
     }
 
-    /** Restarts the app with the given launch arguments, so every test starts from a clean state. */
+    /**
+     * Restarts the app with the given launch arguments, so every test starts from a clean state,
+     * and waits until the first screen is actually on screen. Very rarely a simulator relaunch
+     * leaves the window black, with the UI present but not drawn; one more relaunch clears it.
+     */
     public static void relaunch(List<String> launchArguments) {
         IOSDriver d = get();
         if (d.getOrientation() != ScreenOrientation.PORTRAIT) {
             d.rotate(ScreenOrientation.PORTRAIT);
         }
-        d.terminateApp(Settings.BUNDLE_ID);
-        d.executeScript("mobile: launchApp", Map.of("bundleId", Settings.BUNDLE_ID, "arguments", launchArguments));
+        for (int attempt = 1; ; attempt++) {
+            d.terminateApp(Settings.BUNDLE_ID);
+            d.executeScript("mobile: launchApp", Map.of("bundleId", Settings.BUNDLE_ID, "arguments", launchArguments));
+            if (firstScreenShown(d)) {
+                return;
+            }
+            if (attempt == 2) {
+                throw new IllegalStateException("The app's first screen did not appear after two launches");
+            }
+            System.err.println("First screen not drawn after launch; relaunching once more");
+        }
+    }
+
+    private static boolean firstScreenShown(IOSDriver d) {
+        try {
+            new WebDriverWait(d, Duration.ofSeconds(20)).until(drv -> drv.findElements(AppiumBy.iOSNsPredicateString(
+                            "name IN {'catalog.search', 'login.submit'} AND visible == true"))
+                    .stream().anyMatch(WebElement::isDisplayed));
+            return true;
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return false;
+        }
     }
 
     public static synchronized void quit() {

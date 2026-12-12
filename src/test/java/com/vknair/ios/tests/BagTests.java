@@ -30,7 +30,7 @@ public class BagTests extends BaseTest {
         assertThat(bag.subtotal()).isEqualByComparingTo("118.50");
         assertThat(bag.tax()).isEqualByComparingTo("9.48");
         assertThat(bag.total()).isEqualByComparingTo("127.98");
-        assertThat(bag.bagCount()).isEqualTo(4);
+        assertThat(bag.back().bagCount()).as("bag count on the catalogue").isEqualTo(4);
     }
 
     @Test(description = "Removing the last item empties the bag and blocks checkout")
@@ -52,6 +52,6 @@ public class BagTests extends BaseTest {
 
         assertThat(bag.isEmpty()).isFalse();
         assertThat(bag.subtotal()).isEqualByComparingTo("39.99");
-        assertThat(bag.bagCount()).isEqualTo(1);
+        assertThat(bag.back().bagCount()).as("bag count on the catalogue").isEqualTo(1);
     }
 }
